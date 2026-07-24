@@ -1,0 +1,32 @@
+# Nixpacks configuration for Railway
+# Docs: https://nixpacks.com/docs/configuration/file
+# --------------------------------------------
+# V34 FIX: The previous `[start] cmd` used `uvicorn ... --port ${PORT:-8000}`.
+# Nixpacks does NOT always run that `cmd` through a login shell, so the
+# `${PORT:-8000}` was sometimes passed to uvicorn as a LITERAL string,
+# producing `error: argument --port: invalid int value: '${PORT:-8000}'`
+# → uvicorn exits → Railway marks the deploy as failed.
+# We now delegate to `bash start.sh`, which resolves PORT safely and
+# passes a validated integer to uvicorn. This is the only place we need
+# to change because start.sh is the single source of truth.
+
+[phases.setup]
+nixPkgs = ["python311", "gcc", "postgresql.lib"]
+
+[phases.install]
+cmds = [
+  "pip install --no-cache-dir -r requirements.txt"
+]
+
+[phases.build]
+cmds = [
+  "mkdir -p static/images static/css static/js",
+  "chmod +x start.sh"
+]
+
+[start]
+cmd = "bash start.sh"
+
+[variables]
+PYTHONUNBUFFERED = "1"
+PYTHONDONTWRITEBYTECODE = "1"

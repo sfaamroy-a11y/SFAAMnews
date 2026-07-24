@@ -1,0 +1,18 @@
+# ============================================
+# SFAAM NEWS V34 — Railway Configuration (TOML form)
+# --------------------------------------------
+# NOTE: Railway prefers `railway.json` (the JSON form) on modern accounts.
+# This TOML is kept as a fallback so the start command is identical across
+# both. Both files delegate to `bash start.sh` so PORT resolution lives in
+# exactly ONE place (start.sh).
+# ============================================
+
+[build]
+builder = "NIXPACKS"
+
+[deploy]
+startCommand = "bash start.sh"
+healthcheckPath = "/health"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10
